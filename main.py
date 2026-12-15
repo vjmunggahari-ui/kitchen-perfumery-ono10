@@ -16,14 +16,36 @@ Method: weigh base oils into the bottle first, add heart oils, then top oils. Sw
 Patch test before wearing: apply a drop to your inner elbow, wait 24 hours, and skip it if irritation appears."""
 
 
+NOTES = ["blackcurrant", "pear", "iris", "jasmine", "orange blossom",
+         "praline", "vanilla", "patchouli", "tonka bean"]
+# Oil amounts in grams, in the order they appear in TEXT.
+OIL_GRAMS = [0.5, 0.8, 0.8, 0.7, 0.6, 1.1, 0.7, 0.4, 0.4]
+
+
+def self_check(path):
+    """Read the written file back and verify it against the recipe."""
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    assert written == TEXT, "entry.txt does not match TEXT"
+    assert 1 <= len(TEXT) <= 800, "entry length out of range"
+    for note in NOTES:
+        assert note in TEXT, "missing note: " + note
+    assert abs(sum(OIL_GRAMS) - 6.0) < 1e-9, "oils must total 6.0g"
+    assert TEXT.splitlines()[-1].startswith("Patch test"), \
+        "last line must be the patch-test note"
+
+
 def main():
+    path = "/output/entry.txt"
     try:
         os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(TEXT)
     except OSError:
-        with open("entry.txt", "w", encoding="utf-8") as f:
+        path = "entry.txt"
+        with open(path, "w", encoding="utf-8") as f:
             f.write(TEXT)
+    self_check(path)
 
 
 if __name__ == "__main__":
